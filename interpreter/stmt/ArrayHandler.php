@@ -44,7 +44,7 @@ trait ArrayHandler
     // var m [2][3]int
     public function visitVarArray2D($ctx): mixed
     {
-        echo "VISITANDO VarArray2D\n";
+        
         $name = $ctx->ID()->getText();
         $rows = (int) $ctx->arrayType2D()->INT_LIT(0)->getText();
         $cols = (int) $ctx->arrayType2D()->INT_LIT(1)->getText();
@@ -137,12 +137,19 @@ trait ArrayHandler
 
         try {
             $arr = $this->env->get($name);
+
+            $realName = $name;
+            if (is_array($arr) && isset($arr['__ref__'])) {
+                $realName = $arr['name'];
+                $arr = $this->env->get($realName);
+            }
+
             if (!is_array($arr)) {
                 $this->errors[] = ['type' => 'Semántico', 'desc' => "'$name' no es un arreglo", 'line' => 0, 'col' => 0];
                 return null;
             }
             $arr[$fila][$col] = $value;
-            $this->env->set($name, $arr);
+            $this->env->set($realName, $arr);
         } catch (Exception $ex) {
             $this->errors[] = ['type' => 'Semántico', 'desc' => $ex->getMessage(), 'line' => 0, 'col' => 0];
         }
@@ -161,7 +168,14 @@ trait ArrayHandler
             if (is_array($val) && isset($val['__ref__'])) {
                 $val = $this->env->get($val['name']);
             }
-
+            
+            if (is_string($val)) {
+                if ($index < 0 || $index >= strlen($val)) {
+                    $this->errors[] = ['type' => 'Semántico', 'desc' => "Índice $index fuera de rango en '$name'", 'line' => 0, 'col' => 0];
+                    return null;
+                }
+                return $val[$index]; 
+            }
             if (!is_array($val)) {
                 $this->errors[] = ['type' => 'Semántico', 'desc' => "'$name' no es un arreglo", 'line' => 0, 'col' => 0];
                 return null;
@@ -186,6 +200,11 @@ trait ArrayHandler
 
         try {
             $arr = $this->env->get($name);
+
+            if (is_array($arr) && isset($arr['__ref__'])) {
+                $arr = $this->env->get($arr['name']);
+            }
+
             if (!is_array($arr)) {
                 $this->errors[] = ['type' => 'Semántico', 'desc' => "'$name' no es un arreglo", 'line' => 0, 'col' => 0];
                 return null;

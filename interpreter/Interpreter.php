@@ -64,4 +64,9 @@ class Interpreter extends GolampiBaseVisitor
         $this->env = $previous;
         return null;
     }
+
+    public function visitBlockStmt($ctx): mixed
+    {
+        return $this->visit($ctx->block());
+    }
 }

@@ -41,6 +41,7 @@ stmt
     | 'var' ID type_ '=' e ';'?                     # VarDeclInit
     | 'var' ID type_ ';'?                           # VarDeclEmpty
     | 'var' ID (',' ID)+ type_ '=' e (',' e)* ';'?  # VarDeclMulti
+    | 'var' ID (',' ID)+ '=' e ';'?                 # VarDeclMultiShort
     | 'const' ID type_ '=' e ';'?                   # ConstDeclStmt
     | ID ':=' e ';'?                                # ShortVarDecl
     | ID ':=' arrayLit1D ';'?                       # ShortVarArray1D
@@ -67,6 +68,7 @@ stmt
     | 'return' (e (',' e)* ';'*)?                   # ReturnStmt
     | 'break' ';'?                                  # BreakStmt
     | 'continue' ';'?                               # ContinueStmt
+    | block ';'?                                    # BlockStmt
     ;
 
 varForInit
@@ -90,7 +92,7 @@ arrayType2D
     ;
 
 arrayLit1D
-    : '[' INT_LIT ']' type_ '{' (e (',' e)*)? '}'
+    : '[' INT_LIT ']' type_ '{' (e (',' e)* ','?)? '}'
     ;
 
 arrayLit2D
@@ -143,6 +145,13 @@ e
     | 'now' '(' ')'                                 # NowExpr
     | 'substr' '(' e ',' e ',' e ')'                # SubstrExpr
     | 'typeOf' '(' e ')'                            # TypeOfExpr
+    | 'typeOf' '(' e ')'                            # TypeOfExpr
+    | 'int32'   '(' e ')'                           # CastInt32
+    | 'int'     '(' e ')'                           # CastInt
+    | 'float32' '(' e ')'                           # CastFloat32
+    | 'bool'    '(' e ')'                           # CastBool
+    | 'string'  '(' e ')'                           # CastString
+    | 'rune'    '(' e ')'                           # CastRune
     | ID '(' (e (',' e)*)? ')'                      # FuncCallExpr
     | BOOL_LIT                                      # BoolLit
     | INT_LIT                                       # IntLit

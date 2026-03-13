@@ -282,6 +282,38 @@ trait ExprHandler
         return 'nil';
     }
 
+    public function visitCastInt32($ctx): mixed
+    {
+        return (int) $this->visit($ctx->e());
+    }
+
+    public function visitCastInt($ctx): mixed
+    {
+        return (int) $this->visit($ctx->e());
+    }
+
+    public function visitCastFloat32($ctx): mixed
+    {
+        return (float) $this->visit($ctx->e());
+    }
+
+    public function visitCastBool($ctx): mixed
+    {
+        return (bool) $this->visit($ctx->e());
+    }
+
+    public function visitCastString($ctx): mixed
+    {
+        return (string) $this->visit($ctx->e());
+    }
+
+    public function visitCastRune($ctx): mixed
+    {
+        $val = $this->visit($ctx->e());
+        if (is_string($val)) return ord($val);
+        return (int) $val;
+    }
+
     // &x  retorna la ref
     public function visitRefExpr($ctx): mixed
     {

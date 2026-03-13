@@ -312,4 +312,29 @@ trait VarHandler
         $this->addSymbol($name, "const $type", $value, $line, $col);
         return null;
     }
+
+    public function visitVarDeclMultiShort($ctx): mixed
+    {
+        $ids  = $ctx->ID();
+        $expr = $this->visit($ctx->e());
+
+        $valores = [];
+        if (is_array($expr) && isset($expr['__multi__'])) {
+            $valores = $expr['values'];
+        } else {
+            $valores[] = $expr;
+        }
+
+        foreach ($ids as $i => $id) {
+            $name  = $id->getText();
+            $value = $valores[$i] ?? null;
+            $type  = $this->inferType($value);
+            $line  = $id->getSymbol()->getLine();
+            $col   = $id->getSymbol()->getCharPositionInLine();
+
+            $this->env->declare($name, $value);
+            $this->addSymbol($name, $type, $value, $line, $col);
+        }
+        return null;
+    }
 }
