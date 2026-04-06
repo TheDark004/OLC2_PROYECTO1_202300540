@@ -157,12 +157,12 @@ e
     | '!' e                                         # NotExpr
     | '&' ID                                        # RefExpr
     | '*' ID                                        # DerefExpr
-    | e op=('*'|'/'|'%') e                          # MulExpr
     | e op=('+'|'-') e                              # AddExpr
+    | e op=('*'|'/'|'%') e                          # MulExpr
     | e op=('<'|'>'|'<='|'>=') e                    # RelExpr
     | e op=('=='|'!=') e                            # EqExpr
-    | e op='&&' e                                   # AndExpr
     | e op='||' e                                   # OrExpr
+    | e op='&&' e                                   # AndExpr
     ;
 
 
